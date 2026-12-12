@@ -66,7 +66,7 @@ footer{margin:28px 0 8px;text-align:center;font-size:11px;line-height:1.5;color:
 <div class="ha"><button class="b amb" onclick="endM()">End session</button><button class="b" onclick="bkM()">Backup</button><button class="b" onclick="thm()" aria-label="Toggle theme">◐</button></div></header>
 <div class="stats" id="st"></div>
 <nav><button id="t-courts" onclick="go('courts')"></button><button id="t-queue" onclick="go('queue')"></button><button id="t-roster" onclick="go('roster')"></button></nav><main id="app"></main>
-<footer>© 2026 ELGordo. All rights reserved.<br>KitchenLine is the original work of ELGordo. Copying or redistributing it without permission is not allowed.<br>Version 1.5 · 25 Nov 2026</footer>
+<footer>© 2026 ELGordo. All rights reserved.<br>KitchenLine is the original work of ELGordo. Copying or redistributing it without permission is not allowed.<br>Version 1.6 · 25 Nov 2026</footer>
 
 <div id="md" class="ov hide" onclick="if(event.target===this)closeM()"><div class="mc" id="mc"></div></div><div id="toast"></div>
 <script>
@@ -178,12 +178,12 @@ function court(c,i){const n=c.nm||'Court '+(i+1),h=ren===c.id?'<input type="text
  '<button class="b lime w" onclick="finM('+c.id+')">Finish &amp; record winner</button></div>'}
 function vCourts(){return '<div class="bar"><button class="b lime" onclick="autoFill()">⚡ Auto-assign</button><button class="b'+(S.auto?' on':'')+'" onclick="ta()">Auto-start: '+(S.auto?'On':'Off')+'</button></div>'+
  S.courts.map(court).join('')+'<div class="bar"><button class="b" onclick="ac(1)">+ Add court</button><button class="b" onclick="ac(-1)">− Remove court</button></div>'}
-function vQueue(){const u=units();
- let h='<div class="card"><div class="row"><select style="flex:1" onchange="S.mode=this.value;upd()"><option value="fair"'+(S.mode==='fifo'?'':' selected')+'>Fair rotation by level (fewest games first)</option><option value="fifo"'+(S.mode==='fifo'?' selected':'')+'>FIFO by level (first come, first served)</option></select><button class="b lime" style="flex:none" onclick="autoFill()">⚡ Assign</button></div><div class="mut">Beginners and Int/Adv always queue separately and never mix.</div></div>';
+function vQueue(){const u=units(),nk=sel.length===4?null:pickFour(),NX=new Set(nk?nk.flatMap(x=>x.ids):[]),nt=sel.length===4?'your 4 picks · '+sel.map(i=>esc(P(i).name)).join(', '):nk?nk.flatMap(x=>x.ps).map(p=>esc(p.name)).join(', ')+' ('+(nk[0].lv?'Int/Adv':'Beginner')+')':'waiting for 4 players of the same level';
+ let h='<div class="card"><div class="row"><select style="flex:1" onchange="S.mode=this.value;upd()"><option value="fair"'+(S.mode==='fifo'?'':' selected')+'>Fair rotation by level (fewest games first)</option><option value="fifo"'+(S.mode==='fifo'?' selected':'')+'>FIFO by level (first come, first served)</option></select><button class="b lime" style="flex:none" onclick="autoFill()">⚡ Assign</button></div><div class="mut">Beginners and Int/Adv always queue separately and never mix.</div><div style="margin-top:8px;font-size:13px"><b>Next game:</b> '+nt+'</div></div>';
  if(sel.length)h+='<div class="selbar"><b>'+sel.length+'/4 selected'+(sel.length===4?' · next open court':'')+'</b><span class="acts"><button class="b" onclick="sel=[];render()">Clear</button><button class="b blue" onclick="assignSel()"'+(sel.length===4?'':' disabled')+'>Assign to open court</button></span></div>';
  if(!u.length)return h+'<div class="card mut">The stack is empty. Add players on the Roster tab.</div>';
  return h+[0,1].map(L=>{const g=u.filter(x=>x.lv===L);let r=0;
-  return '<h4 class="gh">'+(L?'Intermediate / Advanced':'Beginner')+' · '+g.reduce((t,x)=>t+x.ids.length,0)+' waiting</h4>'+(g.length?g.map(x=>{const d=x.ids.length===2,s=sel.includes(x.ids[0]),pos=d?'#'+(r+1)+'–'+(r+2):'#'+(r+1),nx=r<4;r+=x.ids.length;
+  return '<h4 class="gh">'+(L?'Intermediate / Advanced':'Beginner')+' · '+g.reduce((t,x)=>t+x.ids.length,0)+' waiting</h4>'+(g.length?g.map(x=>{const d=x.ids.length===2,s=sel.includes(x.ids[0]),pos=d?'#'+(r+1)+'–'+(r+2):'#'+(r+1),nx=NX.has(x.ids[0]);r+=x.ids.length;
    return '<div class="qc'+(s?' sel':'')+(nx?' nx':'')+(d?' duo':'')+'" onclick="tg('+x.ids[0]+')"><span class="pos">'+(s?'✓':pos)+'</span><div class="nm">'+x.ps.map(p=>esc(p.name)+ck(p)).join(' &amp; ')+(d?' 🔒':'')+'<div class="meta">'+x.gp+' games · wait <span class="wt" data-q="'+x.q+'">'+wt(x.q)+'</span></div></div>'+
    '<button class="sm" onclick="event.stopPropagation();'+(d?'ul':'lock')+'('+x.ids[0]+')">'+(d?'Unlock':'Lock')+'</button></div>'}).join(''):'<div class="meta" style="padding:6px 2px">Nobody waiting</div>')}).join('')}
 function vRoster(){const pk=pick?P(pick):null;
